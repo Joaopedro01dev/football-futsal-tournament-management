@@ -1,0 +1,924 @@
+openapi: 3.1.0
+info:
+  title: API de Gerenciamento de Torneios de Futebol e Futsal
+  version: 1.0.0
+  description: >-
+    Contrato entre o frontend HTML/CSS/JavaScript e o backend Python com sqlite3.
+    Os dados são trocados em JSON. O backend deve executar as consultas SQL e
+    devolver as respostas descritas neste arquivo. Equipes podem participar de
+    vários torneios; esse vínculo é muitos-para-muitos e usa a tabela associativa
+    torneio_equipe no banco. A aplicação terá um único administrador fixo e não
+    terá autenticação neste MVP.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Servidor local de desenvolvimento
+tags:
+  - name: Torneios
+  - name: Equipes
+  - name: Jogadores
+  - name: Partidas
+  - name: Gols
+  - name: Relatórios
+paths:
+  /api/torneios:
+    get:
+      tags: [Torneios]
+      summary: Listar torneios
+      operationId: listarTorneios
+      responses:
+        '200':
+          description: Lista de torneios; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TorneioListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Torneios]
+      summary: Cadastrar torneio
+      operationId: criarTorneio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TorneioInput'
+      responses:
+        '201':
+          description: Torneio criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TorneioResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/torneios/{id_torneio}:
+    delete:
+      tags: [Torneios]
+      summary: Excluir torneio e seus dados dependentes
+      description: >-
+        Operação administrativa do usuário fixo da aplicação. Como não há
+        autenticação, a API não consegue verificar a identidade de quem chama
+        esta rota. Exclui partidas e gols do torneio e o vínculo em
+        torneio_equipe. Depois, exclui equipes que não estejam inscritas em
+        nenhum outro torneio e os jogadores dessas equipes. Equipes e jogadores
+        que ainda sejam usados em outros torneios são preservados.
+      operationId: excluirTorneio
+      parameters:
+        - name: id_torneio
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Torneio e dados dependentes excluídos.
+        '404':
+          description: Torneio não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/equipes:
+    get:
+      tags: [Equipes]
+      summary: Listar equipes
+      operationId: listarEquipes
+      parameters:
+        - name: id_torneio
+          in: query
+          required: false
+          description: Restringe a lista a um torneio.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Lista de equipes; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipeListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Equipes]
+      summary: Cadastrar equipe
+      operationId: criarEquipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipeInput'
+      responses:
+        '201':
+          description: Equipe criada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/torneios/{id_torneio}/equipes:
+    get:
+      tags: [Equipes]
+      summary: Listar equipes inscritas em um torneio
+      operationId: listarEquipesDoTorneio
+      parameters:
+        - name: id_torneio
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Equipes inscritas; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipeListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Equipes]
+      summary: Inscrever equipe existente em um torneio
+      operationId: inscreverEquipeNoTorneio
+      parameters:
+        - name: id_torneio
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TorneioEquipeInput'
+      responses:
+        '201':
+          description: Vínculo equipe-torneio criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TorneioEquipeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Torneio ou equipe não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/torneios/{id_torneio}/equipes/{id_equipe}:
+    delete:
+      tags: [Equipes]
+      summary: Remover equipe de um torneio
+      description: >-
+        Operação administrativa do usuário fixo da aplicação. Como não há
+        autenticação, a API não consegue verificar a identidade de quem chama
+        esta rota. Remove somente a inscrição desta equipe neste torneio; a
+        equipe e seus jogadores permanecem no sistema e nos demais torneios.
+      operationId: removerEquipeDoTorneio
+      parameters:
+        - name: id_torneio
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: id_equipe
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Inscrição removida.
+        '404':
+          description: Inscrição não encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: A equipe possui partidas ou gols neste torneio e não pode ser removida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/jogadores:
+    get:
+      tags: [Jogadores]
+      summary: Listar jogadores
+      operationId: listarJogadores
+      parameters:
+        - name: id_equipe
+          in: query
+          required: false
+          description: Restringe a lista aos jogadores de uma equipe.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Lista de jogadores; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JogadorListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Jogadores]
+      summary: Cadastrar jogador em uma equipe
+      operationId: criarJogador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JogadorInput'
+      responses:
+        '201':
+          description: Jogador criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JogadorResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/partidas:
+    get:
+      tags: [Partidas]
+      summary: Listar e filtrar partidas
+      operationId: listarPartidas
+      parameters:
+        - name: id_torneio
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: rodada
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: id_equipe
+          in: query
+          required: false
+          description: Retorna partidas em que a equipe é mandante ou visitante.
+          schema:
+            type: integer
+            minimum: 1
+        - name: data_inicio
+          in: query
+          required: false
+          description: Data inicial inclusiva, no formato YYYY-MM-DD.
+          schema:
+            type: string
+            format: date
+        - name: data_fim
+          in: query
+          required: false
+          description: Data final inclusiva, no formato YYYY-MM-DD.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Partidas que correspondem aos filtros; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartidaListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Partidas]
+      summary: Cadastrar partida
+      operationId: criarPartida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartidaInput'
+      responses:
+        '201':
+          description: Partida criada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartidaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/partidas/{id_partida}/resultado:
+    patch:
+      tags: [Partidas]
+      summary: Registrar ou corrigir o resultado de uma partida
+      description: Define o placar e marca a partida como finalizada.
+      operationId: atualizarResultadoPartida
+      parameters:
+        - name: id_partida
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultadoPartidaInput'
+      responses:
+        '200':
+          description: Resultado atualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartidaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Partida não encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/gols:
+    get:
+      tags: [Gols]
+      summary: Listar gols
+      operationId: listarGols
+      parameters:
+        - name: id_partida
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: id_jogador
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Gols que correspondem aos filtros; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GolListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Gols]
+      summary: Registrar gol
+      operationId: criarGol
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GolInput'
+      responses:
+        '201':
+          description: Gol registrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GolResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/relatorios/artilharia:
+    get:
+      tags: [Relatórios]
+      summary: Consultar artilharia do torneio
+      description: Retorna jogadores ordenados pelo total de gols, do maior para o menor.
+      operationId: obterArtilharia
+      parameters:
+        - name: id_torneio
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: id_equipe
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Ranking da artilharia; jogadores sem gols podem aparecer com total_gols igual a zero.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtilhariaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/relatorios/partidas:
+    get:
+      tags: [Relatórios]
+      summary: Consultar partidas por rodada
+      description: Retorna partidas do torneio, com filtros opcionais para rodada, equipe e período.
+      operationId: obterRelatorioPartidas
+      parameters:
+        - name: id_torneio
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: rodada
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: id_equipe
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: data_inicio
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: data_fim
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Partidas do relatório; pode estar vazia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartidaListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  responses:
+    BadRequest:
+      description: Dados ou filtros inválidos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Conflito com relacionamento ou regra do domínio.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Erro interno. A resposta não deve expor detalhes do banco ou do servidor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    Torneio:
+      type: object
+      additionalProperties: false
+      required: [id_torneio, nome, modalidade, status]
+      properties:
+        id_torneio:
+          type: integer
+          minimum: 1
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        modalidade:
+          type: string
+          enum: [futebol, futsal]
+        data_inicio:
+          type: [string, 'null']
+          format: date
+        data_fim:
+          type: [string, 'null']
+          format: date
+        status:
+          type: string
+          enum: [planejado, em_andamento, finalizado]
+    TorneioInput:
+      type: object
+      additionalProperties: false
+      required: [nome, modalidade]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        modalidade:
+          type: string
+          enum: [futebol, futsal]
+        data_inicio:
+          type: [string, 'null']
+          format: date
+        data_fim:
+          type: [string, 'null']
+          format: date
+        status:
+          type: string
+          enum: [planejado, em_andamento, finalizado]
+          default: planejado
+    Equipe:
+      type: object
+      additionalProperties: false
+      required: [id_equipe, nome, ids_torneios]
+      properties:
+        id_equipe:
+          type: integer
+          minimum: 1
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        ids_torneios:
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 1
+    EquipeInput:
+      type: object
+      additionalProperties: false
+      required: [nome]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+    TorneioEquipeInput:
+      type: object
+      additionalProperties: false
+      required: [id_equipe]
+      properties:
+        id_equipe:
+          type: integer
+          minimum: 1
+    TorneioEquipe:
+      type: object
+      additionalProperties: false
+      required: [id_torneio, id_equipe]
+      properties:
+        id_torneio:
+          type: integer
+          minimum: 1
+        id_equipe:
+          type: integer
+          minimum: 1
+        nome_equipe:
+          type: string
+    TorneioEquipeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/TorneioEquipe'
+    Jogador:
+      type: object
+      additionalProperties: false
+      required: [id_jogador, id_equipe, nome]
+      properties:
+        id_jogador:
+          type: integer
+          minimum: 1
+        id_equipe:
+          type: integer
+          minimum: 1
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        numero_camisa:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 99
+    JogadorInput:
+      type: object
+      additionalProperties: false
+      required: [id_equipe, nome]
+      properties:
+        id_equipe:
+          type: integer
+          minimum: 1
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        numero_camisa:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 99
+    Partida:
+      type: object
+      additionalProperties: false
+      required: [id_partida, id_torneio, rodada, id_equipe_mandante, id_equipe_visitante, status]
+      properties:
+        id_partida:
+          type: integer
+          minimum: 1
+        id_torneio:
+          type: integer
+          minimum: 1
+        rodada:
+          type: integer
+          minimum: 1
+        data_partida:
+          type: [string, 'null']
+          format: date-time
+        id_equipe_mandante:
+          type: integer
+          minimum: 1
+        nome_equipe_mandante:
+          type: string
+        id_equipe_visitante:
+          type: integer
+          minimum: 1
+        nome_equipe_visitante:
+          type: string
+        gols_mandante:
+          type: [integer, 'null']
+          minimum: 0
+        gols_visitante:
+          type: [integer, 'null']
+          minimum: 0
+        status:
+          type: string
+          enum: [agendada, finalizada]
+    PartidaInput:
+      type: object
+      additionalProperties: false
+      required: [id_torneio, rodada, id_equipe_mandante, id_equipe_visitante]
+      properties:
+        id_torneio:
+          type: integer
+          minimum: 1
+        rodada:
+          type: integer
+          minimum: 1
+        data_partida:
+          type: [string, 'null']
+          format: date-time
+        id_equipe_mandante:
+          type: integer
+          minimum: 1
+        id_equipe_visitante:
+          type: integer
+          minimum: 1
+        gols_mandante:
+          type: [integer, 'null']
+          minimum: 0
+        gols_visitante:
+          type: [integer, 'null']
+          minimum: 0
+        status:
+          type: string
+          enum: [agendada, finalizada]
+          default: agendada
+    ResultadoPartidaInput:
+      type: object
+      additionalProperties: false
+      required: [gols_mandante, gols_visitante]
+      properties:
+        gols_mandante:
+          type: integer
+          minimum: 0
+        gols_visitante:
+          type: integer
+          minimum: 0
+    Gol:
+      type: object
+      additionalProperties: false
+      required: [id_gol, id_partida, id_jogador]
+      properties:
+        id_gol:
+          type: integer
+          minimum: 1
+        id_partida:
+          type: integer
+          minimum: 1
+        id_jogador:
+          type: integer
+          minimum: 1
+        minuto:
+          type: [integer, 'null']
+          minimum: 0
+        nome_jogador:
+          type: string
+        nome_equipe:
+          type: string
+    GolInput:
+      type: object
+      additionalProperties: false
+      required: [id_partida, id_jogador]
+      properties:
+        id_partida:
+          type: integer
+          minimum: 1
+        id_jogador:
+          type: integer
+          minimum: 1
+        minuto:
+          type: [integer, 'null']
+          minimum: 0
+    Artilheiro:
+      type: object
+      additionalProperties: false
+      required: [id_jogador, nome_jogador, id_equipe, nome_equipe, total_gols]
+      properties:
+        id_jogador:
+          type: integer
+        nome_jogador:
+          type: string
+        id_equipe:
+          type: integer
+        nome_equipe:
+          type: string
+        total_gols:
+          type: integer
+          minimum: 0
+    PartidaRelatorio:
+      allOf:
+        - $ref: '#/components/schemas/Partida'
+    TorneioListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Torneio'
+    TorneioResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Torneio'
+    EquipeListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Equipe'
+    EquipeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Equipe'
+    JogadorListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Jogador'
+    JogadorResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Jogador'
+    PartidaListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partida'
+    PartidaResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Partida'
+    GolListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gol'
+    GolResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Gol'
+    ArtilhariaResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Artilheiro'
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              examples: [INVALID_INPUT, FOREIGN_KEY_CONFLICT, INTERNAL_ERROR]
+            message:
+              type: string
+              examples: [O campo nome é obrigatório.]
+            details:
+              type: object
+              additionalProperties: true
+
+x-conventions:
+  - Todas as respostas e requisições de corpo usam application/json.
+  - Nomes de propriedades e parâmetros usam snake_case e português.
+  - Datas usam YYYY-MM-DD; data_partida usa RFC 3339 date-time.
+  - Listas são encapsuladas como { data: [...] }; objetos como { data: {...} }.
+  - Listas sem resultados retornam HTTP 200 com data igual a [].
+  - Erros usam { error: { code, message, details? } } e nunca expõem SQL, caminhos ou stack traces.
+  - O backend valida IDs, campos obrigatórios, modalidade, datas, equipe mandante diferente da visitante e se ambas as equipes da partida estão inscritas no torneio; valida também se o jogador que marcou gol pertence a uma equipe daquela partida.
+  - Consultas SQL que recebem valores do frontend devem usar parâmetros, nunca concatenação direta de entrada do usuário.
+  - Equipe e torneio têm relação muitos-para-muitos implementada no banco por torneio_equipe, com chave primária composta por id_torneio e id_equipe.
+  - A exclusão de um torneio deve usar transação e remover seus vínculos, partidas, gols e equipes/jogadores órfãos; preserve equipes e jogadores compartilhados que ainda sejam usados em outros torneios.
+  - O usuário administrador é fixo e não há autenticação; portanto, todas as chamadas à API são tratadas como feitas pelo administrador e a API não consegue distinguir outros usuários.
