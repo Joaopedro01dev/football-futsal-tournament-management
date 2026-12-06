@@ -370,6 +370,10 @@ paths:
     post:
       tags: [Partidas]
       summary: Cadastrar partida
+      description: >-
+        As equipes mandante e visitante devem ser diferentes e ambas devem estar
+        inscritas no torneio informado. Partidas agendadas não recebem placar;
+        partidas finalizadas exigem os dois valores do placar.
       operationId: criarPartida
       requestBody:
         required: true
@@ -460,6 +464,7 @@ paths:
     post:
       tags: [Gols]
       summary: Registrar gol
+      description: O jogador informado deve pertencer à equipe mandante ou visitante da partida.
       operationId: criarGol
       requestBody:
         required: true
@@ -756,6 +761,9 @@ components:
     PartidaInput:
       type: object
       additionalProperties: false
+      description: >-
+        Equipes devem estar inscritas no torneio. Para status agendada, os gols
+        devem ser nulos ou omitidos. Para status finalizada, ambos são obrigatórios.
       required: [id_torneio, rodada, id_equipe_mandante, id_equipe_visitante]
       properties:
         id_torneio:

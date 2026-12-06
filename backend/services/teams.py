@@ -1,57 +1,17 @@
 import sqlite3
 
-from .database import connect_db
-from .queries import (
+from ..database import connect_db
+from ..errors import ResourceConflictError, ResourceNotFoundError
+from ..repositories.teams import (
     create_equipe as insert_equipe,
-    create_torneio as insert_torneio,
     create_torneio_equipe,
     delete_torneio_equipe,
     equipe_exists,
     equipe_tem_partidas,
-    get_artilharia,
-    get_partidas_report as select_partidas_report,
     list_equipes as select_equipes,
-    list_torneios as select_torneios,
     torneio_equipe_exists,
-    torneio_exists,
 )
-
-
-class ResourceNotFoundError(Exception):
-    pass
-
-
-class ResourceConflictError(Exception):
-    pass
-
-
-def check_database():
-    connection = connect_db()
-    try:
-        connection.execute("SELECT 1").fetchone()
-    finally:
-        connection.close()
-
-
-def list_torneios():
-    connection = connect_db()
-    try:
-        return [dict(row) for row in select_torneios(connection)]
-    finally:
-        connection.close()
-
-
-def create_torneio(torneio):
-    connection = connect_db()
-    try:
-        row = insert_torneio(connection, torneio)
-        connection.commit()
-        return dict(row)
-    except sqlite3.Error:
-        connection.rollback()
-        raise
-    finally:
-        connection.close()
+from ..repositories.tournaments import torneio_exists
 
 
 def _format_equipes(rows):
@@ -73,8 +33,7 @@ def _format_equipes(rows):
 def list_equipes(id_torneio=None):
     connection = connect_db()
     try:
-        rows = select_equipes(connection, id_torneio)
-        return _format_equipes(rows)
+        return _format_equipes(select_equipes(connection, id_torneio))
     finally:
         connection.close()
 
@@ -84,8 +43,7 @@ def list_equipes_do_torneio(id_torneio):
     try:
         if not torneio_exists(connection, id_torneio):
             raise ResourceNotFoundError("Torneio não encontrado.")
-        rows = select_equipes(connection, id_torneio)
-        return _format_equipes(rows)
+        return _format_equipes(select_equipes(connection, id_torneio))
     finally:
         connection.close()
 
@@ -116,7 +74,6 @@ def inscrever_equipe(id_torneio, id_equipe):
             raise ResourceNotFoundError("Equipe não encontrada.")
         if torneio_equipe_exists(connection, id_torneio, id_equipe):
             raise ResourceConflictError("Esta equipe já está inscrita no torneio.")
-
         row = create_torneio_equipe(connection, id_torneio, id_equipe)
         connection.commit()
         return dict(row)
@@ -136,42 +93,10 @@ def remover_equipe_do_torneio(id_torneio, id_equipe):
             raise ResourceConflictError(
                 "A equipe possui partidas neste torneio e não pode ser removida."
             )
-
         delete_torneio_equipe(connection, id_torneio, id_equipe)
         connection.commit()
     except sqlite3.Error:
         connection.rollback()
         raise
-    finally:
-        connection.close()
-
-
-def get_artilharia_report(id_torneio, id_equipe=None):
-    connection = connect_db()
-    try:
-        rows = get_artilharia(connection, id_torneio, id_equipe)
-        return [dict(row) for row in rows]
-    finally:
-        connection.close()
-
-
-def get_partidas_report(
-    id_torneio,
-    rodada=None,
-    id_equipe=None,
-    data_inicio=None,
-    data_fim=None,
-):
-    connection = connect_db()
-    try:
-        rows = select_partidas_report(
-            connection,
-            id_torneio,
-            rodada,
-            id_equipe,
-            data_inicio,
-            data_fim,
-        )
-        return [dict(row) for row in rows]
     finally:
         connection.close()

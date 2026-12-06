@@ -1,7 +1,7 @@
 from http.server import ThreadingHTTPServer
 
 from .config import HOST, PORT
-from .routes import APIHandler
+from .http_handler import APIHandler
 
 
 def main():
