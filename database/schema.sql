@@ -1,6 +1,3 @@
--- Modelo mínimo do sistema de torneios de futebol/futsal.
--- Pode ser executado mais de uma vez sem apagar os dados existentes.
-
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS torneio (
@@ -21,7 +18,6 @@ CREATE TABLE IF NOT EXISTS equipe (
     nome TEXT NOT NULL CHECK (length(trim(nome)) BETWEEN 1 AND 100)
 );
 
--- Uma equipe pode disputar vários torneios e um torneio pode ter várias equipes.
 CREATE TABLE IF NOT EXISTS torneio_equipe (
     id_torneio INTEGER NOT NULL,
     id_equipe INTEGER NOT NULL,
@@ -76,7 +72,6 @@ CREATE INDEX IF NOT EXISTS idx_partida_data ON partida(data_partida);
 CREATE INDEX IF NOT EXISTS idx_gol_partida ON gol(id_partida);
 CREATE INDEX IF NOT EXISTS idx_gol_jogador ON gol(id_jogador);
 
--- Impede registrar gol de jogador que não pertence a uma das equipes da partida.
 CREATE TRIGGER IF NOT EXISTS validar_equipe_do_autor_do_gol
 BEFORE INSERT ON gol
 FOR EACH ROW
