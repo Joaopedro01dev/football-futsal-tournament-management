@@ -4,76 +4,310 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10251d" />
-    <title>Campo — Gestão de torneios</title>
+    <title>Campo — Gestão de torneios
+    </title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
+    <script src="app.js" defer>
+    </script>
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Navegação principal">
-        <a class="brand" href="#inicio" data-page="inicio" aria-label="Campo, início">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="9"/><path d="M20 5v8m0 14v8M5 20h8m14 0h8M14 14l4 2v7l-4 3m12-12-4 2v7l4 3"/></svg></span>
-          <span class="brand-copy"><strong>campo<span>.</span></strong><small>GESTÃO ESPORTIVA</small></span>
-        </a>
-        <div class="side-caption">MENU PRINCIPAL</div>
+      <aside class="sidebar" aria-label="Navegação principal"><a class="brand" href="#inicio" data-page="inicio" aria-label="Campo, início"><span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="9"/><path d="M20 5v8m0 14v8M5 20h8m14 0h8M14 14l4 2v7l-4 3m12-12-4 2v7l4 3"/>
+        </svg></span><span class="brand-copy"><strong>campo<span>.</span></strong><small>GESTÃO ESPORTIVA</small></span></a>
+        <div class="side-caption">MENU PRINCIPAL
+        </div>
         <nav class="nav-list">
-          <button class="nav-link active" data-page="inicio"><span class="nav-icon">⌂</span>Visão geral</button>
-          <button class="nav-link" data-page="partidas"><span class="nav-icon">◷</span>Partidas <span class="nav-count" id="navMatchCount">0</span></button>
-          <button class="nav-link" data-page="equipes"><span class="nav-icon">♧</span>Equipes</button>
-          <button class="nav-link" data-page="artilharia"><span class="nav-icon">◎</span>Artilharia</button>
+          <button class="nav-link active" data-page="inicio"><span class="nav-icon">⌂</span>Visão geral
+          </button>
+          <button class="nav-link" data-page="partidas"><span class="nav-icon">◷</span>Partidas <span class="nav-count" id="navMatchCount">0</span>
+          </button>
+          <button class="nav-link" data-page="equipes"><span class="nav-icon">♧</span>Equipes
+          </button>
+          <button class="nav-link" data-page="artilharia"><span class="nav-icon">◎</span>Artilharia
+          </button>
         </nav>
         <div class="sidebar-bottom">
-          <div class="api-card"><span class="api-dot" id="apiDot"></span><div><strong id="apiStatus">Conectando à API</strong><small id="apiAddress">127.0.0.1:8000</small></div><button id="apiSettings" class="icon-button" title="Configurar endereço da API" aria-label="Configurar endereço da API">···</button></div>
-          <div class="profile"><div class="avatar">AD</div><div><strong>Administrador</strong><small>Gestão do torneio</small></div><span class="profile-menu">⌄</span></div>
+          <div class="api-card"><span class="api-dot" id="apiDot"></span>
+            <div><strong id="apiStatus">Conectando à API</strong><small id="apiAddress">127.0.0.1:8000</small>
+            </div>
+            <button id="apiSettings" class="icon-button" title="Configurar endereço da API" aria-label="Configurar endereço da API">···
+            </button>
+          </div>
+          <div class="profile">
+            <div class="avatar">AD
+            </div>
+            <div><strong>Administrador</strong><small>Gestão do torneio</small>
+            </div><span class="profile-menu">⌄</span>
+          </div>
         </div>
       </aside>
-
       <main class="main-area">
         <header class="topbar">
-          <div class="crumb"><span>TORNEIOS</span><b>/</b><strong id="breadcrumb">Visão geral</strong></div>
-          <div class="top-actions"><span class="today" id="todayLabel"></span><button class="button button-dark" id="quickCreate"><span>＋</span> Novo torneio</button></div>
+          <div class="crumb"><span>TORNEIOS</span><b>/</b><strong id="breadcrumb">Visão geral</strong>
+          </div>
+          <div class="top-actions"><span class="today" id="todayLabel"></span>
+            <button class="button button-dark" id="quickCreate"><span>＋</span> Novo torneio
+            </button>
+          </div>
         </header>
         <section class="content">
-          <div class="page-heading"><div><div class="eyebrow"><span class="live-dot"></span> CENTRAL DO TORNEIO</div><h1 id="pageTitle">Visão geral</h1><p id="pageSubtitle">Acompanhe o que está acontecendo nos seus campeonatos.</p></div><label class="tournament-select-wrap"><span>TORNEIO ATIVO</span><select id="tournamentSelect" aria-label="Selecionar torneio"><option value="">Todos os torneios</option></select><span class="select-chevron">⌄</span></label></div>
-
-          <div id="connectionBanner" class="notice hidden" role="status"><span class="notice-icon">i</span><span id="connectionMessage">Não foi possível conectar à API.</span><button id="retryConnection" class="text-button">Tentar novamente</button></div>
-
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="live-dot"></span> CENTRAL DO TORNEIO
+              </div>
+              <h1 id="pageTitle">Visão geral
+              </h1>
+              <p id="pageSubtitle">Acompanhe o que está acontecendo nos seus campeonatos.
+              </p>
+            </div>
+            <label class="tournament-select-wrap"><span>TORNEIO ATIVO</span>
+              <select id="tournamentSelect" aria-label="Selecionar torneio"><option value="">Todos os torneios</option>
+              </select><span class="select-chevron">⌄</span>
+            </label>
+          </div>
+          <div id="connectionBanner" class="notice hidden" role="status"><span class="notice-icon">i</span><span id="connectionMessage">Não foi possível conectar à API.</span>
+            <button id="retryConnection" class="text-button">Tentar novamente
+            </button>
+          </div>
           <section class="page-view active" id="view-inicio" aria-label="Visão geral">
             <div class="stat-grid">
-              <article class="stat-card"><div class="stat-head"><span>TORNEIOS</span><span class="stat-icon green">▦</span></div><div class="stat-value" id="statTournaments">—</div><div class="stat-foot">competições cadastradas</div></article>
-              <article class="stat-card"><div class="stat-head"><span>EQUIPES INSCRITAS</span><span class="stat-icon lime">♧</span></div><div class="stat-value" id="statTeams">—</div><div class="stat-foot">no torneio selecionado</div></article>
-              <article class="stat-card"><div class="stat-head"><span>PARTIDAS</span><span class="stat-icon blue">◷</span></div><div class="stat-value" id="statMatches">—</div><div class="stat-foot"><span id="statFinished">—</span> finalizadas</div></article>
-              <article class="stat-card"><div class="stat-head"><span>GOLS MARCADOS</span><span class="stat-icon orange">◎</span></div><div class="stat-value" id="statGoals">—</div><div class="stat-foot">em partidas finalizadas</div></article>
+              <article class="stat-card">
+                <div class="stat-head"><span>TORNEIOS</span><span class="stat-icon green">▦</span>
+                </div>
+                <div class="stat-value" id="statTournaments">—
+                </div>
+                <div class="stat-foot">competições cadastradas
+                </div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-head"><span>EQUIPES INSCRITAS</span><span class="stat-icon lime">♧</span>
+                </div>
+                <div class="stat-value" id="statTeams">—
+                </div>
+                <div class="stat-foot">no torneio selecionado
+                </div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-head"><span>PARTIDAS</span><span class="stat-icon blue">◷</span>
+                </div>
+                <div class="stat-value" id="statMatches">—
+                </div>
+                <div class="stat-foot"><span id="statFinished">—</span> finalizadas
+                </div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-head"><span>GOLS MARCADOS</span><span class="stat-icon orange">◎</span>
+                </div>
+                <div class="stat-value" id="statGoals">—
+                </div>
+                <div class="stat-foot">em partidas finalizadas
+                </div>
+              </article>
             </div>
             <div class="dashboard-grid">
-              <section class="panel matches-panel"><div class="panel-heading"><div><div class="panel-kicker">ACOMPANHAMENTO</div><h2>Partidas recentes</h2></div><button class="text-button" data-go="partidas">Ver todas <span>→</span></button></div><div id="recentMatches" class="match-list"></div></section>
-              <section class="panel scorer-panel"><div class="panel-heading"><div><div class="panel-kicker">DESTAQUES</div><h2>Artilharia</h2></div><button class="round-arrow" data-go="artilharia" aria-label="Ver artilharia">↗</button></div><div id="topScorers" class="scorer-list"></div><button class="outline-button" data-go="artilharia">Ver ranking completo <span>→</span></button></section>
+              <section class="panel matches-panel">
+                <div class="panel-heading">
+                  <div>
+                    <div class="panel-kicker">ACOMPANHAMENTO
+                    </div>
+                    <h2>Partidas recentes
+                    </h2>
+                  </div>
+                  <button class="text-button" data-go="partidas">Ver todas <span>→</span>
+                  </button>
+                </div>
+                <div id="recentMatches" class="match-list">
+                </div>
+              </section>
+              <section class="panel scorer-panel">
+                <div class="panel-heading">
+                  <div>
+                    <div class="panel-kicker">DESTAQUES
+                    </div>
+                    <h2>Artilharia
+                    </h2>
+                  </div>
+                  <button class="round-arrow" data-go="artilharia" aria-label="Ver artilharia">↗
+                  </button>
+                </div>
+                <div id="topScorers" class="scorer-list">
+                </div>
+                <button class="outline-button" data-go="artilharia">Ver ranking completo <span>→</span>
+                </button>
+              </section>
             </div>
-            <section class="panel team-panel"><div class="panel-heading"><div><div class="panel-kicker">PARTICIPANTES</div><h2>Equipes do torneio</h2></div><button class="text-button" data-go="equipes">Todas as equipes <span>→</span></button></div><div id="teamStrip" class="team-strip"></div></section>
+            <section class="panel team-panel">
+              <div class="panel-heading">
+                <div>
+                  <div class="panel-kicker">PARTICIPANTES
+                  </div>
+                  <h2>Equipes do torneio
+                  </h2>
+                </div>
+                <button class="text-button" data-go="equipes">Todas as equipes <span>→</span>
+                </button>
+              </div>
+              <div id="teamStrip" class="team-strip">
+              </div>
+            </section>
           </section>
-
           <section class="page-view" id="view-partidas" aria-label="Partidas">
-            <div class="panel filter-panel"><div class="filter-title"><div><div class="panel-kicker">CONSULTA</div><h2>Filtrar partidas</h2></div><button class="text-button" id="clearMatchFilters">Limpar filtros</button></div><div class="filters"><label>Rodada<input id="filterRound" type="number" min="1" placeholder="Todas" /></label><label>Equipe<select id="filterTeam"><option value="">Todas as equipes</option></select></label><label>Data inicial<input id="filterStart" type="date" /></label><label>Data final<input id="filterEnd" type="date" /></label><button class="button button-dark filter-submit" id="applyMatchFilters">Aplicar filtros <span>→</span></button></div></div>
-            <section class="panel table-panel"><div class="panel-heading table-heading"><div><div class="panel-kicker">CALENDÁRIO</div><h2>Partidas <span class="result-count" id="matchResultCount">0</span></h2></div><div class="table-legend"><span><i class="legend-dot scheduled"></i>Agendada</span><span><i class="legend-dot finished"></i>Finalizada</span><button class="button button-dark" id="addMatch">＋ Agendar</button></div></div><div class="table-scroll"><table><thead><tr><th>RODADA / DATA</th><th>MANDANTE</th><th>PLACAR</th><th>VISITANTE</th><th>STATUS</th></tr></thead><tbody id="matchesTable"></tbody></table></div><div class="table-empty hidden" id="matchesEmpty"><span>◷</span><strong>Nenhuma partida encontrada</strong><small>Ajuste os filtros ou confira se há partidas cadastradas neste torneio.</small></div></section>
+            <div class="panel filter-panel">
+              <div class="filter-title">
+                <div>
+                  <div class="panel-kicker">CONSULTA
+                  </div>
+                  <h2>Filtrar partidas
+                  </h2>
+                </div>
+                <button class="text-button" id="clearMatchFilters">Limpar filtros
+                </button>
+              </div>
+              <div class="filters">
+                <label>Rodada
+                  <input id="filterRound" type="number" min="1" placeholder="Todas" />
+                </label>
+                <label>Equipe
+                  <select id="filterTeam"><option value="">Todas as equipes</option>
+                  </select>
+                </label>
+                <label>Data inicial
+                  <input id="filterStart" type="date" />
+                </label>
+                <label>Data final
+                  <input id="filterEnd" type="date" />
+                </label>
+                <button class="button button-dark filter-submit" id="applyMatchFilters">Aplicar filtros <span>→</span>
+                </button>
+              </div>
+            </div>
+            <section class="panel table-panel">
+              <div class="panel-heading table-heading">
+                <div>
+                  <div class="panel-kicker">CALENDÁRIO
+                  </div>
+                  <h2>Partidas <span class="result-count" id="matchResultCount">0</span>
+                  </h2>
+                </div>
+                <div class="table-legend"><span><i class="legend-dot scheduled"></i>Agendada</span><span><i class="legend-dot finished"></i>Finalizada</span>
+                  <button class="button button-dark" id="addMatch">＋ Agendar
+                  </button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>RODADA / DATA
+                      </th>
+                      <th>MANDANTE
+                      </th>
+                      <th>PLACAR
+                      </th>
+                      <th>VISITANTE
+                      </th>
+                      <th>STATUS
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="matchesTable">
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-empty hidden" id="matchesEmpty"><span>◷</span><strong>Nenhuma partida encontrada</strong><small>Ajuste os filtros ou confira se há partidas cadastradas neste torneio.</small>
+              </div>
+            </section>
           </section>
-
           <section class="page-view" id="view-equipes" aria-label="Equipes">
-            <div class="section-toolbar"><div class="panel-kicker">PARTICIPANTES DO CAMPEONATO</div><button class="button button-dark" id="addTeam">＋ Cadastrar equipe</button></div>
-            <div class="team-grid" id="teamGrid"></div><div class="empty-state hidden" id="teamsEmpty"><span>♧</span><strong>Nenhuma equipe inscrita</strong><small>Cadastre uma equipe e inscreva-a no torneio para começar.</small></div>
+            <div class="section-toolbar">
+              <div class="panel-kicker">PARTICIPANTES DO CAMPEONATO
+              </div>
+              <button class="button button-dark" id="addTeam">＋ Cadastrar equipe
+              </button>
+            </div>
+            <div class="team-grid" id="teamGrid">
+            </div>
+            <div class="empty-state hidden" id="teamsEmpty"><span>♧</span><strong>Nenhuma equipe inscrita</strong><small>Cadastre uma equipe e inscreva-a no torneio para começar.</small>
+            </div>
           </section>
-
           <section class="page-view" id="view-artilharia" aria-label="Artilharia">
-            <section class="panel filter-panel compact-filter"><div class="filter-title"><div><div class="panel-kicker">RELATÓRIO</div><h2>Gols por jogador</h2></div><label>Equipe<select id="scorerTeamFilter"><option value="">Todas as equipes</option></select></label></div></section>
-            <section class="panel table-panel"><div class="panel-heading table-heading"><div><div class="panel-kicker">RANKING DO TORNEIO</div><h2>Artilheiros <span class="result-count" id="scorerCount">0</span></h2></div><span class="sort-note">Ordenado por gols <span>↓</span></span></div><div class="table-scroll"><table><thead><tr><th>POSIÇÃO</th><th>JOGADOR</th><th>EQUIPE</th><th class="align-right">GOLS</th></tr></thead><tbody id="scorersTable"></tbody></table></div><div class="table-empty hidden" id="scorersEmpty"><span>◎</span><strong>Nenhum gol registrado ainda</strong><small>O ranking aparecerá assim que os resultados forem registrados.</small></div></section>
+            <section class="panel filter-panel compact-filter">
+              <div class="filter-title">
+                <div>
+                  <div class="panel-kicker">RELATÓRIO
+                  </div>
+                  <h2>Gols por jogador
+                  </h2>
+                </div>
+                <label>Equipe
+                  <select id="scorerTeamFilter"><option value="">Todas as equipes</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+            <section class="panel table-panel">
+              <div class="panel-heading table-heading">
+                <div>
+                  <div class="panel-kicker">RANKING DO TORNEIO
+                  </div>
+                  <h2>Artilheiros <span class="result-count" id="scorerCount">0</span>
+                  </h2>
+                </div><span class="sort-note">Ordenado por gols <span>↓</span></span>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>POSIÇÃO
+                      </th>
+                      <th>JOGADOR
+                      </th>
+                      <th>EQUIPE
+                      </th>
+                      <th class="align-right">GOLS
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="scorersTable">
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-empty hidden" id="scorersEmpty"><span>◎</span><strong>Nenhum gol registrado ainda</strong><small>O ranking aparecerá assim que os resultados forem registrados.</small>
+              </div>
+            </section>
           </section>
-          <footer class="page-footer"><span>CAMPO <b>•</b> GESTÃO DE TORNEIOS</span><span>Dados sincronizados com a API local</span></footer>
+          <footer class="page-footer"><span>CAMPO <b>•</b> GESTÃO DE TORNEIOS</span><span>Dados sincronizados com a API local</span>
+          </footer>
         </section>
       </main>
     </div>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <dialog id="formDialog" class="form-dialog"><form id="entityForm" method="dialog"><div class="dialog-heading"><div><div class="panel-kicker">GESTÃO DO TORNEIO</div><h2 id="dialogTitle">Novo torneio</h2></div><button type="button" class="icon-button close-dialog" aria-label="Fechar">×</button></div><div id="formFields" class="dialog-fields"></div><div class="dialog-actions"><button type="button" class="button button-quiet close-dialog">Cancelar</button><button class="button button-dark" type="submit">Salvar <span>→</span></button></div></form></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite">
+    </div>
+    <dialog id="formDialog" class="form-dialog">
+      <form id="entityForm" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <div class="panel-kicker">GESTÃO DO TORNEIO
+            </div>
+            <h2 id="dialogTitle">Novo torneio
+            </h2>
+          </div>
+          <button type="button" class="icon-button close-dialog" aria-label="Fechar">×
+          </button>
+        </div>
+        <div id="formFields" class="dialog-fields">
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="button button-quiet close-dialog">Cancelar
+          </button>
+          <button class="button button-dark" type="submit">Salvar <span>→</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>
