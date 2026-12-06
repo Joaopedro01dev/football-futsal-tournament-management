@@ -20,6 +20,36 @@ tags:
   - name: Gols
   - name: Relatórios
 paths:
+  /api/health:
+    get:
+      tags: [Sistema]
+      summary: Verificar se a API e o banco estão disponíveis
+      operationId: verificarSaude
+      responses:
+        '200':
+          description: Servidor e banco acessíveis.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status, database]
+                    properties:
+                      status:
+                        type: string
+                        const: ok
+                      database:
+                        type: string
+                        const: connected
+        '503':
+          description: Banco indisponível.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/torneios:
     get:
       tags: [Torneios]
@@ -153,6 +183,12 @@ paths:
                 $ref: '#/components/schemas/EquipeListResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Torneio não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '500':
           $ref: '#/components/responses/InternalError'
     post:
