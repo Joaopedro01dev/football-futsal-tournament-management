@@ -1,10 +1,14 @@
-from . import goals, health, matches, players, reports, teams, tournaments
+from . import documentation, goals, health, matches, players, reports, teams, tournaments
 
 
 def dispatch_get(handler, request):
     path = request.path
     if path == "/api/health":
         health.get(handler)
+    elif path in {"/docs", "/docs/"}:
+        documentation.get_swagger_ui(handler)
+    elif path == "/openapi.yaml":
+        documentation.get_openapi_spec(handler)
     elif path == "/api/torneios":
         tournaments.get_all(handler)
     elif path == "/api/equipes":

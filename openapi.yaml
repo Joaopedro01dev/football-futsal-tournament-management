@@ -13,6 +13,7 @@ servers:
   - url: http://127.0.0.1:8000
     description: Servidor local de desenvolvimento
 tags:
+  - name: Sistema
   - name: Torneios
   - name: Equipes
   - name: Jogadores
@@ -958,9 +959,9 @@ x-conventions:
   - Todas as respostas e requisições de corpo usam application/json.
   - Nomes de propriedades e parâmetros usam snake_case e português.
   - Datas usam YYYY-MM-DD; data_partida usa RFC 3339 date-time.
-  - Listas são encapsuladas como { data: [...] }; objetos como { data: {...} }.
-  - Listas sem resultados retornam HTTP 200 com data igual a [].
-  - Erros usam { error: { code, message, details? } } e nunca expõem SQL, caminhos ou stack traces.
+  - 'Listas são encapsuladas como { data: [...] }; objetos como { data: {...} }.'
+  - 'Listas sem resultados retornam HTTP 200 com data igual a [].'
+  - 'Erros usam { error: { code, message, details? } } e nunca expõem SQL, caminhos ou stack traces.'
   - O backend valida IDs, campos obrigatórios, modalidade, datas, equipe mandante diferente da visitante e se ambas as equipes da partida estão inscritas no torneio; valida também se o jogador que marcou gol pertence a uma equipe daquela partida.
   - Consultas SQL que recebem valores do frontend devem usar parâmetros, nunca concatenação direta de entrada do usuário.
   - Equipe e torneio têm relação muitos-para-muitos implementada no banco por torneio_equipe, com chave primária composta por id_torneio e id_equipe.
